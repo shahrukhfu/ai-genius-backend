@@ -1,0 +1,199 @@
+{
+	"info": {
+		"_postman_id": "9b0f4d38-2384-4861-a477-8fa016abef9e",
+		"name": "AI-Genius Auth & RBAC Workflow",
+		"description": "Postman Collection demonstrating the stateless authentication & RBAC authorization flow for the AI-Genius platform.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. User Login (Admin)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData = pm.response.json();",
+							"if (jsonData.accessToken) {",
+							"    pm.globals.set(\"ai_genius_token\", jsonData.accessToken);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"admin@ai-genius.com\",\n    \"password\": \"admin123\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/auth/login",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"auth",
+						"login"
+					]
+				},
+				"description": "Log in with default Admin credentials. On success, the response sets the HTTP-Only cookie `refreshToken` and returns the access token, which is stored dynamically in a global variable using the post-response test script."
+			},
+			"response": []
+		},
+		{
+			"name": "2. Access Protected Free API",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{ai_genius_token}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:5000/api/ai/free-model",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"ai",
+						"free-model"
+					]
+				},
+				"description": "Request standard free AI text generation. Requires the access token received during login in the Authorization Header."
+			},
+			"response": []
+		},
+		{
+			"name": "3. Access Restricted Premium API (Succeeds as Admin)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{ai_genius_token}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"prompt\": \"Hyper-detailed futuristic workspace with neon aura\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/ai/premium-model",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"ai",
+						"premium-model"
+					]
+				},
+				"description": "Dispatches premium image generation prompt. Restricted to Premium and Admin roles. Since we logged in as Admin, this call will succeed."
+			},
+			"response": []
+		},
+		{
+			"name": "4. Trigger Token Refresh (Acquire New Access Token)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData = pm.response.json();",
+							"if (jsonData.accessToken) {",
+							"    pm.globals.set(\"ai_genius_token\", jsonData.accessToken);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:5000/api/auth/refresh",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"auth",
+						"refresh"
+					]
+				},
+				"description": "Silent Token Refresh endpoint. Automatically reads the HTTP-Only cookie `refreshToken` sent from the client browser/Postman cookie jar, validates it, and yields a brand-new short-lived access token."
+			},
+			"response": []
+		},
+		{
+			"name": "5. Terminate Session (Logout)",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:5000/api/auth/logout",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"auth",
+						"logout"
+					]
+				},
+				"description": "Discards user persistence and purges the HTTP-Only cookie on the browser/client side."
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}

@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>AI-Genius | Neural Dashboard</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;family=JetBrains+Mono:wght@100..800&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body {
+            background-color: #050505;
+            color: #e5e2e3;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 100%);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(208, 188, 255, 0.4);
+            box-shadow: 0 0 20px rgba(208, 188, 255, 0.1);
+        }
+        .premium-glow {
+            box-shadow: 0 0 15px rgba(76, 215, 246, 0.15);
+            border: 1px solid rgba(76, 215, 246, 0.3) !important;
+            position: relative;
+            overflow: hidden;
+        }
+        .premium-glow:hover {
+            box-shadow: 0 0 25px rgba(76, 215, 246, 0.25);
+            border-color: #4cd7f6 !important;
+        }
+        /* Shimmer effect for Premium Image Model */
+        .premium-glow::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent,
+                rgba(76, 215, 246, 0.05),
+                transparent
+            );
+            transform: rotate(45deg);
+            animation: shimmer 4s infinite linear;
+            pointer-events: none;
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .admin-locked {
+            filter: grayscale(0.5);
+            position: relative;
+            overflow: hidden;
+            transition: filter 0.3s ease;
+        }
+        .admin-locked:hover {
+            filter: grayscale(0.2);
+        }
+        .admin-locked::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(19, 19, 20, 0.6);
+            backdrop-filter: blur(2px);
+            z-index: 10;
+        }
+        .admin-lock-msg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            width: 100%;
+            text-align: center;
+        }
+        
+        /* Tooltip for admin panel */
+        .admin-tooltip {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: #131314;
+            border: 1px solid rgba(255, 180, 171, 0.3);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 10px;
+            color: #ffb4ab;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 30;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .admin-locked:hover .admin-tooltip {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast-entrance {
+            animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        /* Scale down press effect for all buttons */
+        button, a[role="button"], .interactive-btn {
+            transition: transform 0.1s ease-out;
+        }
+        button:active, a[role="button"]:active, .interactive-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error": "#690005",
+                        "on-tertiary": "#283044",
+                        "on-secondary": "#003640",
+                        "on-tertiary-fixed": "#131b2e",
+                        "surface-container-lowest": "#0e0e0f",
+                        "on-secondary-fixed": "#001f26",
+                        "on-primary": "#3c0091",
+                        "primary-container": "#a078ff",
+                        "secondary": "#4cd7f6",
+                        "primary": "#d0bcff",
+                        "inverse-surface": "#e5e2e3",
+                        "surface-container": "#201f20",
+                        "secondary-container": "#03b5d3",
+                        "surface-container-low": "#1c1b1c",
+                        "on-secondary-fixed-variant": "#004e5c",
+                        "inverse-on-surface": "#313031",
+                        "on-surface-variant": "#cbc3d7",
+                        "error": "#ffb4ab",
+                        "surface": "#131314",
+                        "on-primary-fixed-variant": "#5516be",
+                        "tertiary-fixed-dim": "#bec6e0",
+                        "on-primary-fixed": "#23005c",
+                        "on-secondary-container": "#00424e",
+                        "tertiary": "#bec6e0",
+                        "background": "#131314",
+                        "on-primary-container": "#340080",
+                        "tertiary-container": "#8990a8",
+                        "primary-fixed": "#e9ddff",
+                        "surface-variant": "#353436",
+                        "on-surface": "#e5e2e3",
+                        "surface-dim": "#131314",
+                        "outline": "#958ea0",
+                        "surface-bright": "#3a393a",
+                        "tertiary-fixed": "#dae2fd",
+                        "on-background": "#e5e2e3",
+                        "error-container": "#93000a",
+                        "inverse-primary": "#6d3bd7",
+                        "outline-variant": "#494454",
+                        "secondary-fixed": "#acedff",
+                        "surface-container-highest": "#353436",
+                        "primary-fixed-dim": "#d0bcff",
+                        "on-tertiary-fixed-variant": "#3f465c",
+                        "on-tertiary-container": "#22293d",
+                        "on-error-container": "#ffdad6",
+                        "surface-tint": "#d0bcff",
+                        "secondary-fixed-dim": "#4cd7f6",
+                        "surface-container-high": "#2a2a2b"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-padding": "24px",
+                        "stack-md": "24px",
+                        "gutter": "16px",
+                        "base": "8px",
+                        "stack-sm": "12px",
+                        "stack-lg": "48px"
+                    },
+                    "fontFamily": {
+                        "body-base": ["Geist"],
+                        "display-lg": ["Geist"],
+                        "label-mono": ["JetBrains Mono"],
+                        "body-sm": ["Geist"],
+                        "display-lg-mobile": ["Geist"],
+                        "headline-md": ["Geist"]
+                    },
+                    "fontSize": {
+                        "body-base": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-mono": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "display-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-body-base text-body-base bg-background selection:bg-primary/30">
+<!-- TopNavBar -->
+<header class="fixed top-0 left-0 w-full z-40 flex justify-between items-center px-container-padding h-16 bg-surface/80 backdrop-blur-xl border-b border-white/10 shadow-sm">
+    <div class="flex items-center gap-4">
+        <span class="text-headline-md font-headline-md font-bold tracking-tighter text-primary">AI-Genius</span>
+    </div>
+    <div class="flex items-center gap-6">
+        <div class="hidden md:flex items-center gap-8">
+            <a class="text-primary font-bold border-b-2 border-primary pb-1 font-body-base text-body-base transition-all" href="#">Dashboard</a>
+            <a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 font-body-base text-body-base" href="#">Models</a>
+            <a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 font-body-base text-body-base" href="#">Settings</a>
+        </div>
+        <div class="flex items-center gap-4">
+            <button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-all p-2 rounded-full hover:bg-white/5">sensors</button>
+            <button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-all p-2 rounded-full hover:bg-white/5">notifications</button>
+            <button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-all p-2 rounded-full hover:bg-white/5">account_circle</button>
+        </div>
+    </div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-screen hidden md:flex flex-col py-6 bg-surface-container-low/60 backdrop-blur-xl border-r border-white/10 shadow-xl w-64 z-30 pt-20">
+    <div class="px-6 mb-8 flex items-center gap-4">
+        <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center border border-primary/30">
+            <span class="material-symbols-outlined text-primary text-xl">psychology</span>
+        </div>
+        <div>
+            <p class="font-headline-md text-body-sm font-bold text-on-surface truncate max-w-[140px]" id="user-email-sidebar">Loading...</p>
+            <p class="text-xs text-primary/80 uppercase tracking-widest font-label-mono" id="user-role-sidebar">Loading Plan</p>
+        </div>
+    </div>
+    <nav class="flex-1 flex flex-col">
+        <a class="flex items-center gap-3 bg-primary/10 text-primary border-r-2 border-primary px-6 py-4 transition-all duration-200" href="#">
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+            <span class="font-body-sm text-body-sm">Dashboard</span>
+        </a>
+        <a class="flex items-center gap-3 text-on-surface-variant px-6 py-4 hover:bg-white/5 hover:text-on-surface transition-all" href="/admin" id="admin-nav-link">
+            <span class="material-symbols-outlined">admin_panel_settings</span>
+            <span class="font-body-sm text-body-sm">Admin Panel</span>
+        </a>
+        <a class="flex items-center gap-3 text-on-surface-variant px-6 py-4 hover:bg-white/5 hover:text-on-surface transition-all" href="#">
+            <span class="material-symbols-outlined">settings</span>
+            <span class="font-body-sm text-body-sm">Settings</span>
+        </a>
+        <div class="mt-auto px-4">
+            <button class="w-full bg-primary-container text-on-primary-container font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-all mb-6" onclick="triggerEscalationPrompt()">
+                <span class="material-symbols-outlined text-sm">bolt</span>
+                Admin Login Details
+            </button>
+            <a class="flex items-center gap-3 text-on-surface-variant px-2 py-3 hover:text-on-surface transition-colors" href="#">
+                <span class="material-symbols-outlined">help</span>
+                <span class="font-body-sm text-body-sm">Help</span>
+            </a>
+            <a class="flex items-center gap-3 text-error/80 px-2 py-3 hover:text-error transition-colors cursor-pointer" onclick="handleLogout()">
+                <span class="material-symbols-outlined">logout</span>
+                <span class="font-body-sm text-body-sm">Logout</span>
+            </a>
+        </div>
+    </nav>
+</aside>
+<!-- Main Content Area -->
+<main class="md:pl-64 pt-24 pb-16 px-container-padding min-h-screen">
+    <div class="max-w-[1440px] mx-auto">
+        <header class="mb-stack-lg">
+            <h1 class="font-display-lg text-display-lg text-on-surface mb-2">Workspace <span class="text-primary">Overview</span></h1>
+            <p class="text-on-surface-variant max-w-2xl font-body-base" id="welcome-message">Welcome to your secure AI-Genius node environment.</p>
+        </header>
+        <!-- Bento Grid of Models -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+            <!-- Free Text Model -->
+            <div class="lg:col-span-7 glass-card p-6 rounded-xl flex flex-col h-[400px]">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined">article</span>
+                        </div>
+                        <div>
+                            <h3 class="font-headline-md text-lg text-on-surface">GPT-4 Turbo (Lite)</h3>
+                            <p class="text-xs text-on-surface-variant font-label-mono uppercase tracking-tighter">Text Generation</p>
+                        </div>
+                    </div>
+                    <span class="bg-primary/10 text-primary text-[10px] px-2 py-1 rounded-full font-bold uppercase">Standard Access</span>
+                </div>
+                <textarea class="flex-1 bg-surface-container-lowest border border-white/10 rounded-lg p-4 font-body-base text-on-surface placeholder:text-on-surface-variant/40 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all resize-none mb-4" id="text-input" placeholder="Output text will appear here..."></textarea>
+                <div class="flex justify-between items-center">
+                    <span class="text-xs text-on-surface-variant font-label-mono" id="token-counter">Tokens: 0 / 4,096</span>
+                    <button class="bg-primary text-on-primary px-8 py-2 rounded-lg font-bold hover:opacity-90 transition-all flex items-center gap-2" id="text-btn" onclick="generateText()">
+                        Generate
+                        <span class="material-symbols-outlined text-sm">auto_awesome</span>
+                    </button>
+                </div>
+            </div>
+            <!-- Premium Image Model -->
+            <div class="lg:col-span-5 glass-card premium-glow p-6 rounded-xl flex flex-col h-[400px]">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-secondary/20 flex items-center justify-center text-secondary">
+                            <span class="material-symbols-outlined">image</span>
+                        </div>
+                        <div>
+                            <h3 class="font-headline-md text-lg text-on-surface">DALL-E 3 Ultra</h3>
+                            <p class="text-xs text-secondary font-label-mono uppercase tracking-tighter">High-Resolution Synthesis</p>
+                        </div>
+                    </div>
+                    <span class="bg-secondary/20 text-secondary text-[10px] px-2 py-1 rounded-full font-bold uppercase border border-secondary/30" id="premium-badge">Checking...</span>
+                </div>
+                <div class="flex-1 relative mb-4 rounded-lg overflow-hidden border border-white/5 bg-black/40 group">
+                    <img id="premium-img-preview" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDpph3rw5KD5XO3jXS39303ZpOzubQJ6qChRLr-NLMpWWyfOc0Vsp_FcYRSVkW3GBXApwo7AQR1-GsQ5zFYDSv9L2fzolZKZRXPH0xn5iLHX_xttllwCL2_07V48gtWlWPZyt8Vd6au3NjBAtZYhBzQkbo-B4k4ot1kFFvD4inXId1RKWufzEtdFTSfWeGL5wbuOrCzjS74FOKOS9iznEplU9M1q1MVmJj5e5cQQ-BhYXmOkd_bLJwN2BrJFo6GA8ASXkFDMeCEWT-b"/>
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <span class="material-symbols-outlined text-secondary text-5xl opacity-40 group-hover:scale-110 transition-transform">brush</span>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <input id="premium-prompt" class="flex-1 bg-surface-container-lowest border border-white/10 rounded-lg px-4 py-2 text-on-surface placeholder:text-on-surface-variant/40 focus:ring-1 focus:ring-secondary focus:border-secondary transition-all" placeholder="Describe the scene..." type="text"/>
+                    <button class="bg-secondary text-on-secondary w-12 h-10 flex items-center justify-center rounded-lg hover:opacity-90 transition-all" id="premium-btn" onclick="generatePremium()">
+                        <span class="material-symbols-outlined">send</span>
+                    </button>
+                </div>
+            </div>
+            <!-- Admin Operations Panel (Locked/Unlocked depending on user) -->
+            <div class="lg:col-span-12 glass-card p-6 rounded-xl admin-locked h-[300px] flex flex-col" id="admin-ops-panel">
+                <div class="admin-tooltip" id="admin-panel-tooltip">Admin Level Access Required</div>
+                <div class="admin-lock-msg px-container-padding" id="admin-lock-banner">
+                    <span class="material-symbols-outlined text-error text-4xl mb-3">lock</span>
+                    <h4 class="font-headline-md text-error mb-1">Admin Access Required</h4>
+                    <p class="text-on-surface-variant max-w-sm mx-auto">This panel contains sensitive infrastructure controls. Please upgrade your account to access cluster management and system cache purges.</p>
+                    <button class="mt-6 border border-error/40 text-error px-6 py-2 rounded-lg hover:bg-error/10 transition-all font-bold" onclick="triggerEscalationPrompt()">Request Access</button>
+                </div>
+                <div class="grid grid-cols-4 gap-6 blur-sm select-none" id="admin-dashboard-grid">
+                    <div class="h-40 bg-white/5 rounded-lg flex flex-col items-center justify-center border border-white/5">
+                        <span class="material-symbols-outlined text-primary text-3xl mb-2">dns</span>
+                        <span class="font-label-mono text-xs text-on-surface-variant">NODE CLUSTERS</span>
+                        <span class="font-bold text-lg mt-1">12 / 12 ACTIVE</span>
+                    </div>
+                    <div class="h-40 bg-white/5 rounded-lg flex flex-col items-center justify-center border border-white/5">
+                        <span class="material-symbols-outlined text-secondary text-3xl mb-2">memory</span>
+                        <span class="font-label-mono text-xs text-on-surface-variant">TOTAL RAM</span>
+                        <span class="font-bold text-lg mt-1">128 GB</span>
+                    </div>
+                    <div class="h-40 bg-white/5 rounded-lg flex flex-col items-center justify-center border border-white/5">
+                        <span class="material-symbols-outlined text-error text-3xl mb-2">speed</span>
+                        <span class="font-label-mono text-xs text-on-surface-variant">DISK IOPS</span>
+                        <span class="font-bold text-lg mt-1">14,240 IOPS</span>
+                    </div>
+                    <div class="h-40 bg-white/5 rounded-lg flex flex-col items-center justify-center border border-white/5">
+                        <span class="material-symbols-outlined text-emerald-400 text-3xl mb-2">shield_lock</span>
+                        <span class="font-label-mono text-xs text-on-surface-variant">SSL LAYER</span>
+                        <span class="font-bold text-lg mt-1 text-emerald-400">SECURED (JWT)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<!-- BottomNavBar (System Log) -->
+<footer class="fixed bottom-0 left-0 w-full z-50 flex items-center justify-between px-6 py-2 h-10 bg-surface-container-highest/90 backdrop-blur-md border-t border-white/20 shadow-[0_-4px_20px_rgba(0,0,0,0.5)]">
+    <div class="flex items-center gap-6">
+        <div class="flex items-center gap-2 text-secondary font-bold font-label-mono text-label-mono">
+            <span class="material-symbols-outlined text-sm animate-pulse">terminal</span>
+            System Activity
+        </div>
+        <div class="flex gap-6 overflow-hidden items-center" id="log-container">
+            <span class="text-on-surface-variant font-label-mono text-[10px] whitespace-nowrap opacity-60">Session Active: Session Verified</span>
+        </div>
+    </div>
+    <div class="flex items-center gap-4 text-on-surface-variant font-label-mono text-[10px]">
+        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> ALL SYSTEMS OPERATIONAL</span>
+        <span class="hidden md:inline" id="clock">UTC: --:--:--</span>
+    </div>
+</footer>
+<!-- Toast Notification -->
+<div class="fixed top-20 right-6 z-[100] transform translate-x-full transition-transform duration-500" id="toast">
+    <div class="glass-card px-6 py-4 rounded-xl border-l-4 border-secondary flex items-center gap-4 shadow-2xl">
+        <div class="bg-secondary/20 p-2 rounded-full">
+            <span id="toast-icon" class="material-symbols-outlined text-secondary">check_circle</span>
+        </div>
+        <div>
+            <p id="toast-title" class="font-bold text-on-surface text-body-sm">Status Update</p>
+            <p id="toast-msg" class="text-on-surface-variant text-body-sm">Operation completed</p>
+        </div>
+        <button class="ml-4 text-on-surface-variant hover:text-white" onclick="hideToast()">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+    </div>
+</div>
+
+<script>
+    // Custom Authorized Fetch with Automatic Silent Refresh
+    async function authorizedFetch(url, options = {}) {
+        let token = sessionStorage.getItem('accessToken');
+        if (!options.headers) options.headers = {};
+        options.headers['Authorization'] = `Bearer ${token}`;
+        
+        const startTime = Date.now();
+        addLogEntry(`Request Sent: ${options.method || 'GET'} ${url}`);
+
+        try {
+            let response = await fetch(url, options);
+            const latency = Date.now() - startTime;
+            
+            // Handle Expired Token
+            if (response.status === 401) {
+                addLogEntry("Access Token Expired -> Silently hitting /api/auth/refresh");
+                
+                const refreshRes = await fetch('/api/auth/refresh', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (refreshRes.ok) {
+                    const data = await refreshRes.json();
+                    sessionStorage.setItem('accessToken', data.accessToken);
+                    addLogEntry("New Access Token received");
+                    
+                    // Retry original request
+                    options.headers['Authorization'] = `Bearer ${data.accessToken}`;
+                    return await fetch(url, options);
+                } else {
+                    addLogEntry("401 Unauthorized captured - Silent Refresh Failed");
+                    showToast("Session Expired", "Please log in again.", "warning");
+                    setTimeout(() => {
+                        sessionStorage.clear();
+                        window.location.href = '/';
+                    }, 1500);
+                    return response;
+                }
+            }
+
+            if (response.status === 403) {
+                addLogEntry("403 Forbidden captured - Role insufficient");
+            }
+
+            return response;
+        } catch (err) {
+            addLogEntry(`Network Error: ${err.message}`);
+            throw err;
+        }
+    }
+
+    // Load User Data & Setup View
+    window.addEventListener('DOMContentLoaded', async () => {
+        let user = JSON.parse(sessionStorage.getItem('user'));
+        let token = sessionStorage.getItem('accessToken');
+
+        if (!user || !token) {
+            // Attempt auto refresh in case page reloaded but cookies are valid
+            addLogEntry("Verification Pending -> Requesting session refresh...");
+            try {
+                const res = await fetch('/api/auth/refresh', { method: 'POST' });
+                if (res.ok) {
+                    const data = await res.json();
+                    sessionStorage.setItem('accessToken', data.accessToken);
+                    const payload = JSON.parse(atob(data.accessToken.split('.')[1]));
+                    user = { id: payload.id, email: payload.email, role: payload.role };
+                    sessionStorage.setItem('user', JSON.stringify(user));
+                    addLogEntry("Session restored successfully");
+                } else {
+                    sessionStorage.clear();
+                    window.location.href = '/';
+                    return;
+                }
+            } catch (err) {
+                sessionStorage.clear();
+                window.location.href = '/';
+                return;
+            }
+        }
+
+        // Set User fields
+        document.getElementById('user-email-sidebar').textContent = user.email;
+        document.getElementById('user-role-sidebar').textContent = user.role.replace('_', ' ');
+        document.getElementById('welcome-message').innerHTML = `Welcome back, <span class="text-primary font-semibold">${user.email}</span>. Your <span class="text-secondary font-semibold">${user.role.replace('_', ' ')}</span> environment is active.`;
+        
+        // Hide Admin dashboard nav link for non-admins
+        if (user.role !== 'Admin') {
+            document.getElementById('admin-nav-link').classList.add('opacity-40', 'pointer-events-none');
+        }
+
+        // Set Premium Model badge & access view
+        const premiumBadge = document.getElementById('premium-badge');
+        if (user.role === 'Free_User') {
+            premiumBadge.textContent = "Locked (Free)";
+            premiumBadge.className = "bg-error/20 text-error text-[10px] px-2 py-1 rounded-full font-bold uppercase border border-error/30";
+        } else {
+            premiumBadge.textContent = "Unlocked";
+            premiumBadge.className = "bg-secondary/20 text-secondary text-[10px] px-2 py-1 rounded-full font-bold uppercase border border-secondary/30";
+        }
+
+        // Unlock Admin panel on dashboard if user is Admin
+        if (user.role === 'Admin') {
+            const adminPanel = document.getElementById('admin-ops-panel');
+            adminPanel.classList.remove('admin-locked');
+            document.getElementById('admin-lock-banner').remove();
+            document.getElementById('admin-dashboard-grid').classList.remove('blur-sm', 'select-none');
+            document.getElementById('admin-panel-tooltip').textContent = 'Admin Node Active';
+        }
+
+        // Show welcome toast after delay
+        setTimeout(() => {
+            showToast("Authenticated", `Welcome, ${user.email}!`, "info");
+        }, 1000);
+    });
+
+    // Logout
+    async function handleLogout() {
+        addLogEntry("Logging out...");
+        try {
+            await fetch('/api/auth/logout', { method: 'POST' });
+        } catch (err) {}
+        sessionStorage.clear();
+        window.location.href = '/';
+    }
+
+    // Call GPT-4 Turbo (Lite) GET endpoint
+    async function generateText() {
+        const btn = document.getElementById('text-btn');
+        const textInput = document.getElementById('text-input');
+        const originalText = btn.innerHTML;
+        
+        btn.disabled = true;
+        btn.innerHTML = '<span class="material-symbols-outlined animate-spin">refresh</span> Processing...';
+        
+        try {
+            const res = await authorizedFetch('/api/ai/free-model');
+            const data = await res.json();
+
+            if (res.ok) {
+                textInput.value = data.output;
+                document.getElementById('token-counter').textContent = `Tokens: 82 / 4,096`;
+                addLogEntry("Generation Complete: Tokens: 82, Duration: 0.4s");
+            } else {
+                showToast("Request Failed", data.message || "Unauthorized call", "error");
+            }
+        } catch (err) {
+            showToast("Network Error", "Unable to hit text generation API", "error");
+        } finally {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+    }
+
+    // Call Premium DALL-E 3 Ultra POST endpoint
+    async function generatePremium() {
+        const promptInput = document.getElementById('premium-prompt');
+        const btn = document.getElementById('premium-btn');
+        const prompt = promptInput.value.trim();
+        const imgEl = document.getElementById('premium-img-preview');
+        
+        if (!prompt) {
+            showToast("Prompt required", "Please describe the scene to generate.", "warning");
+            return;
+        }
+
+        const originalBtnContent = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">sync</span>';
+
+        try {
+            const res = await authorizedFetch('/api/ai/premium-model', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                imgEl.src = data.output.imageUrl;
+                showToast("Synthesized", "High-res asset generated successfully!", "success");
+                addLogEntry(`Asset Synthesized for prompt: "${prompt}"`);
+            } else {
+                showToast("Access Denied", data.message || "Verification failed.", "error");
+            }
+        } catch (err) {
+            showToast("Connection Error", "Failed to communicate with generator.", "error");
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalBtnContent;
+        }
+    }
+
+    // UI Helpers
+    function showToast(title, msg, type = "success") {
+        const toast = document.getElementById('toast');
+        const icon = document.getElementById('toast-icon');
+        document.getElementById('toast-title').textContent = title;
+        document.getElementById('toast-msg').textContent = msg;
+
+        // Customize colors based on alert type
+        const card = toast.querySelector('.glass-card');
+        card.className = "glass-card px-6 py-4 rounded-xl border-l-4 flex items-center gap-4 shadow-2xl";
+        
+        if (type === "success") {
+            card.classList.add('border-secondary');
+            icon.className = "material-symbols-outlined text-secondary";
+            icon.textContent = "check_circle";
+        } else if (type === "error" || type === "warning") {
+            card.classList.add('border-error');
+            icon.className = "material-symbols-outlined text-error";
+            icon.textContent = "warning";
+        } else {
+            card.classList.add('border-primary');
+            icon.className = "material-symbols-outlined text-primary";
+            icon.textContent = "info";
+        }
+
+        toast.classList.remove('translate-x-full');
+        setTimeout(hideToast, 5000);
+    }
+
+    function hideToast() {
+        const toast = document.getElementById('toast');
+        if (toast) toast.classList.add('translate-x-full');
+    }
+
+    function triggerEscalationPrompt() {
+        alert("AI-Genius Platform Default Test credentials:\n\n1. Admin: admin@ai-genius.com / admin123\n2. Premium: premium@ai-genius.com / premium123\n3. Free User: free@ai-genius.com / free123\n\nLog out and sign in using these accounts to test the Role-Based Access Control!");
+    }
+
+    function addLogEntry(text) {
+        const container = document.getElementById('log-container');
+        const entry = document.createElement('span');
+        const isCritical = text.includes('401') || text.includes('403') || text.includes('Expired') || text.includes('Error');
+        const colorClass = isCritical ? 'text-error' : 'text-primary';
+        
+        const timestamp = new Date().toISOString().split('T')[1].split('.')[0];
+
+        entry.className = `${colorClass} font-label-mono text-[10px] whitespace-nowrap transition-all duration-500 opacity-0 transform translate-y-2`;
+        entry.textContent = `[${timestamp}] ${text}`;
+        container.prepend(entry);
+        
+        setTimeout(() => {
+            entry.classList.remove('opacity-0', 'translate-y-2');
+        }, 10);
+
+        if (container.children.length > 5) {
+            container.lastElementChild.remove();
+        }
+    }
+
+    // Clock
+    function updateClock() {
+        const now = new Date();
+        const time = now.toISOString().split('T')[1].split('.')[0];
+        document.getElementById('clock').textContent = `UTC: ${time}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+</script>
+</body>
+</html>

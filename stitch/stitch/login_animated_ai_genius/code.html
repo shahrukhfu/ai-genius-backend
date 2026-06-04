@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI-Genius | Secure Authentication</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Geist:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #050505;
+            color: #e5e2e3;
+            overflow-x: hidden;
+        }
+        
+        /* Animated Border for Card */
+        @property --angle {
+            syntax: '<angle>';
+            initial-value: 0deg;
+            inherits: false;
+        }
+
+        .glass-card {
+            backdrop-filter: blur(12px);
+            background: rgba(10, 10, 11, 0.7);
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            background: conic-gradient(from var(--angle), transparent 70%, #d0bcff, #4cd7f6, transparent);
+            border-radius: inherit;
+            z-index: -1;
+            animation: rotate-border 4s linear infinite;
+            opacity: 0.4;
+        }
+
+        @keyframes rotate-border {
+            to { --angle: 360deg; }
+        }
+
+        .mesh-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(60, 0, 145, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(0, 54, 64, 0.2) 0%, transparent 40%);
+            animation: pulse-gradient 10s infinite alternate ease-in-out;
+        }
+
+        /* Neural Mesh Floating Effect */
+        .neural-mesh {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.1;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(#d0bcff 0.5px, transparent 0.5px),
+                radial-gradient(#d0bcff 0.5px, transparent 0.5px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            animation: mesh-float 20s linear infinite;
+        }
+
+        @keyframes mesh-float {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-40px) rotate(2deg); }
+        }
+
+        @keyframes pulse-gradient {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.5; }
+            100% { transform: scale(1.1) translate(2%, 2%); opacity: 0.8; }
+        }
+
+        .input-glow:focus {
+            outline: none;
+            border-color: #4cd7f6;
+            box-shadow: 0 0 15px rgba(76, 215, 246, 0.25);
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        /* CSS-Only Tab Transitions */
+        .tab-slider {
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 50%;
+            height: 2px;
+            background: #d0bcff;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px #d0bcff;
+        }
+
+        .tab-btn {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Neon Purple Button Glow */
+        .neon-btn {
+            position: relative;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .neon-btn:hover {
+            box-shadow: 0 0 20px rgba(208, 188, 255, 0.6), 0 0 40px rgba(208, 188, 255, 0.2);
+            filter: brightness(1.1);
+        }
+
+        .neon-btn::after {
+            content: '';
+            position: absolute;
+            top: var(--y, 50%);
+            left: var(--x, 50%);
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .neon-btn:hover::after {
+            opacity: 1;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-error": "#690005",
+                      "on-tertiary": "#283044",
+                      "on-secondary": "#003640",
+                      "on-tertiary-fixed": "#131b2e",
+                      "surface-container-lowest": "#0e0e0f",
+                      "on-secondary-fixed": "#001f26",
+                      "on-primary": "#3c0091",
+                      "primary-container": "#a078ff",
+                      "secondary": "#4cd7f6",
+                      "primary": "#d0bcff",
+                      "inverse-surface": "#e5e2e3",
+                      "surface-container": "#201f20",
+                      "secondary-container": "#03b5d3",
+                      "surface-container-low": "#1c1b1c",
+                      "on-secondary-fixed-variant": "#004e5c",
+                      "inverse-on-surface": "#313031",
+                      "on-surface-variant": "#cbc3d7",
+                      "error": "#ffb4ab",
+                      "surface": "#131314",
+                      "on-primary-fixed-variant": "#5516be",
+                      "tertiary-fixed-dim": "#bec6e0",
+                      "on-primary-fixed": "#23005c",
+                      "on-secondary-container": "#00424e",
+                      "tertiary": "#bec6e0",
+                      "background": "#131314",
+                      "on-primary-container": "#340080",
+                      "tertiary-container": "#8990a8",
+                      "primary-fixed": "#e9ddff",
+                      "surface-variant": "#353436",
+                      "on-surface": "#e5e2e3",
+                      "surface-dim": "#131314",
+                      "outline": "#958ea0",
+                      "surface-bright": "#3a393a",
+                      "tertiary-fixed": "#dae2fd",
+                      "on-background": "#e5e2e3",
+                      "error-container": "#93000a",
+                      "inverse-primary": "#6d3bd7",
+                      "outline-variant": "#494454",
+                      "secondary-fixed": "#acedff",
+                      "surface-container-highest": "#353436",
+                      "primary-fixed-dim": "#d0bcff",
+                      "on-tertiary-fixed-variant": "#3f465c",
+                      "on-tertiary-container": "#22293d",
+                      "on-error-container": "#ffdad6",
+                      "surface-tint": "#d0bcff",
+                      "secondary-fixed-dim": "#4cd7f6",
+                      "surface-container-high": "#2a2a2b"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "container-padding": "24px",
+                      "stack-md": "24px",
+                      "gutter": "16px",
+                      "base": "8px",
+                      "stack-sm": "12px",
+                      "stack-lg": "48px"
+              },
+              "fontFamily": {
+                      "body-base": ["Geist"],
+                      "display-lg": ["Geist"],
+                      "label-mono": ["JetBrains Mono"],
+                      "body-sm": ["Geist"],
+                      "display-lg-mobile": ["Geist"],
+                      "headline-md": ["Geist"]
+              },
+              "fontSize": {
+                      "body-base": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                      "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "label-mono": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                      "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "display-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                      "headline-md": ["24px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="font-body-base text-on-surface">
+<div class="mesh-gradient"></div>
+<div class="neural-mesh"></div>
+<!-- TopNavBar -->
+<header class="fixed top-0 left-0 w-full z-40 flex justify-between items-center px-container-padding h-16 bg-surface/80 backdrop-blur-xl border-b border-white/10 shadow-sm">
+<div class="text-headline-md font-headline-md font-bold tracking-tighter text-primary">
+        AI-Genius
+    </div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Explore</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Solutions</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Pricing</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-on-surface-variant hover:text-primary transition-all active:scale-95">
+<span class="material-symbols-outlined">sensors</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary transition-all active:scale-95">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 text-primary hover:text-primary transition-all active:scale-95">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="min-h-screen flex items-center justify-center pt-16 px-4">
+<div class="w-full max-w-md">
+<!-- Branding/Status Area -->
+<div class="text-center mb-8">
+<div class="inline-flex items-center gap-2 px-3 py-1 bg-secondary/10 border border-secondary/20 rounded-full mb-4">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
+<span class="font-label-mono text-label-mono text-secondary uppercase tracking-widest">Secure Session Active</span>
+</div>
+<h1 class="font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface">Welcome back.</h1>
+<p class="text-on-surface-variant mt-2 font-body-sm text-body-sm">Access your neural dashboard and AI assets.</p>
+</div>
+<!-- Central Glassmorphic Card -->
+<div class="glass-card rounded-xl p-8 overflow-hidden">
+<!-- Decorative Glow -->
+<div class="absolute -top-24 -right-24 w-48 h-48 bg-primary/10 blur-[100px] rounded-full"></div>
+<!-- Tabs -->
+<div class="flex border-b border-white/10 mb-8 relative">
+<button class="flex-1 py-4 font-body-base text-body-base font-semibold tab-btn text-primary transition-all" id="loginTab" onclick="switchTab('login')">
+                    Login
+                </button>
+<button class="flex-1 py-4 font-body-base text-body-base font-semibold tab-btn text-on-surface-variant hover:text-on-surface transition-all" id="registerTab" onclick="switchTab('register')">
+                    Register
+                </button>
+<div class="tab-slider" id="tabIndicator"></div>
+</div>
+<!-- Form Area -->
+<form class="space-y-6" id="authForm">
+<div class="space-y-2">
+<label class="font-label-mono text-label-mono text-on-surface-variant uppercase ml-1">Identity Vector (Email)</label>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-secondary transition-colors">alternate_email</span>
+<input class="w-full bg-surface-container-lowest border border-white/10 rounded-lg py-3 pl-12 pr-4 text-on-surface font-body-base text-body-base input-glow transition-all" placeholder="name@domain.ai" type="email"/>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between items-end ml-1">
+<label class="font-label-mono text-label-mono text-on-surface-variant uppercase">Passcode</label>
+<a class="text-[11px] font-label-mono text-primary hover:underline" href="#">RECOVER KEY</a>
+</div>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-secondary transition-colors">lock_open</span>
+<input class="w-full bg-surface-container-lowest border border-white/10 rounded-lg py-3 pl-12 pr-4 text-on-surface font-body-base text-body-base input-glow transition-all" placeholder="••••••••••••" type="password"/>
+</div>
+</div>
+<div class="flex items-center gap-3 py-2">
+<input class="w-4 h-4 rounded border-white/20 bg-surface-container-lowest text-primary focus:ring-primary focus:ring-offset-background" id="remember" type="checkbox"/>
+<label class="font-body-sm text-body-sm text-on-surface-variant select-none" for="remember">Maintain neural persistence</label>
+</div>
+<button class="neon-btn w-full bg-gradient-to-br from-primary-container to-on-primary-fixed-variant text-on-primary-fixed font-bold py-4 rounded-lg flex items-center justify-center gap-2 shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all" id="establishBtn" type="submit">
+<span id="ctaText">Establish Connection</span>
+<span class="material-symbols-outlined text-[20px]">bolt</span>
+</button>
+</form>
+<!-- Footer Context -->
+<div class="mt-8 pt-6 border-t border-white/5 flex flex-col items-center gap-4">
+<p class="font-body-sm text-body-sm text-on-surface-variant text-center opacity-60">
+                    Protected by AI-Genius Quantum-Grade Encryption.
+                </p>
+<div class="flex gap-4">
+<div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">fingerprint</span>
+</div>
+<div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">passkey</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Background Visual Image -->
+<div class="mt-12 opacity-40 hover:opacity-100 transition-opacity duration-700">
+<div class="aspect-video rounded-2xl overflow-hidden border border-white/10 glass-card">
+<img alt="Secure Data Stream" class="w-full h-full object-cover grayscale brightness-50" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGg-1M5GBucV0FtxPLvxjkXkcxf0C6UlRaEHt5bZ3C0VRVMnaKHDoQIHes4T48WO2IsJ9Y-sSwEP8KdjfBs5cPr7Ed2-nCV4V_h9-Z8rU3hxWip9L00SARJHl06e-fmelLkkHKPyoqW3UCs9YkvjQ_Z9FeDL5yo3SoAMQXU9DCEXGUrQqr9DCmySRpnocb20DZ-N8MfGkEtn22yQ-yjvw-IYbcyEvg3HU3TfzCjh0ZGfmw4_nyhz-DFX8c0Jzteq6bFeyW4-tjNp-v"/>
+</div>
+</div>
+</div>
+</main>
+<!-- System Activity Log -->
+<footer class="fixed bottom-0 left-0 w-full z-50 flex items-center justify-between px-6 py-2 h-10 bg-surface-container-highest/90 backdrop-blur-md border-t border-white/20 shadow-[0_-4px_20px_rgba(0,0,0,0.5)] rounded-t-xl md:rounded-none">
+<div class="flex items-center gap-2 text-secondary font-label-mono text-label-mono font-bold">
+<span class="material-symbols-outlined text-[14px]">terminal</span>
+<span>SYSTEM ACTIVITY: STANDBY</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="font-label-mono text-label-mono text-on-surface-variant uppercase hidden md:inline">Latency: 14ms</span>
+<div class="w-2 h-2 rounded-full bg-secondary animate-pulse"></div>
+</div>
+</footer>
+<script>
+    function switchTab(mode) {
+        const loginTab = document.getElementById('loginTab');
+        const registerTab = document.getElementById('registerTab');
+        const ctaText = document.getElementById('ctaText');
+        const indicator = document.getElementById('tabIndicator');
+
+        if (mode === 'login') {
+            loginTab.classList.add('text-primary');
+            loginTab.classList.remove('text-on-surface-variant');
+            registerTab.classList.remove('text-primary');
+            registerTab.classList.add('text-on-surface-variant');
+            indicator.style.transform = 'translateX(0%)';
+            ctaText.innerText = 'Establish Connection';
+        } else {
+            registerTab.classList.add('text-primary');
+            registerTab.classList.remove('text-on-surface-variant');
+            loginTab.classList.remove('text-primary');
+            loginTab.classList.add('text-on-surface-variant');
+            indicator.style.transform = 'translateX(100%)';
+            ctaText.innerText = 'Initialize Core Identity';
+        }
+    }
+
+    // Mouse-tracking hover effect for button
+    const establishBtn = document.getElementById('establishBtn');
+    establishBtn.addEventListener('mousemove', (e) => {
+        const rect = establishBtn.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        establishBtn.style.setProperty('--x', `${x}px`);
+        establishBtn.style.setProperty('--y', `${y}px`);
+    });
+
+    // Form submission interaction
+    document.getElementById('authForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const btn = e.target.querySelector('button');
+        const originalContent = btn.innerHTML;
+        btn.innerHTML = `<span class='animate-spin material-symbols-outlined'>sync</span> Connecting...`;
+        btn.classList.add('opacity-80', 'scale-95');
+        
+        setTimeout(() => {
+            btn.innerHTML = `<span class='material-symbols-outlined'>check_circle</span> Verified`;
+            btn.classList.remove('from-primary-container', 'to-on-primary-fixed-variant');
+            btn.classList.add('bg-secondary', 'text-on-secondary');
+        }, 1500);
+    });
+</script>
+</body></html>
